@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>無料PNG・JPG変換ツール - PNG to JPG Converter</title>
+    <style>
+        /* 2016年風のフラットデザイン・フォント指定 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+            background-color: #f4f6f9;
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #34495e;
+            color: #ffffff;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 4px solid #2ecc71;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* ドロップゾーン (破線デザイン) */
+        .dropzone {
+            border: 2px dashed #3498db;
+            border-radius: 6px;
+            background-color: #fbfcfd;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            background-color: #ebf5fb;
+            border-color: #2980b9;
+        }
+
+        .dropzone-icon {
+            font-size: 40px;
+            color: #3498db;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .dropzone-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .dropzone-subtext {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* コントロールパネル */
+        .controls {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+            display: none;
+        }
+
+        .quality-setting {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        input[type="range"] {
+            cursor: pointer;
+        }
+
+        /* プレビュー表示エリア */
+        .preview-area {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .preview-box {
+            flex: 1;
+            min-width: 200px;
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .preview-box h4 {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 180px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        /* 立体フラットボタン */
+        .btn {
+            display: inline-block;
+            background-color: #2ecc71;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 12px 35px;
+            border-radius: 3px;
+            border: none;
+            border-bottom: 3px solid #27ae60;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #27ae60;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PNG JPG 変換ツール</h1>
+        <p>登録不要・ブラウザ上でPNG画像を瞬時にJPEG形式へ変換します</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <!-- ファイル選択・ドロップ領域 -->
+            <div class="dropzone" id="dropzone">
+                <span class="dropzone-icon">📁</span>
+                <div class="dropzone-text">ここにPNGファイルをドラッグ＆ドロップ</div>
+                <div class="dropzone-subtext">またはここをクリックしてファイルを選択（透過部分は自動で白背景になります）</div>
+            </div>
+            <input type="file" id="file-input" accept="image/png">
+
+            <!-- 変換結果・操作エリア -->
+            <div class="controls" id="controls">
+                <div class="quality-setting">
+                    <label for="quality-range">画質設定:</label>
+                    <input type="range" id="quality-range" min="0.1" max="1.0" step="0.05" value="0.9">
+                    <span id="quality-val">90%</span>
+                </div>
+
+                <div class="preview-area">
+                    <div class="preview-box">
+                        <h4>変換前 (PNG)</h4>
+                        <img id="original-preview" alt="変換前画像">
+                        <div class="file-info" id="original-info"></div>
+                    </div>
+                    <div class="preview-box">
+                        <h4>変換後 (JPG)</h4>
+                        <img id="converted-preview" alt="変換後画像">
+                        <div class="file-info" id="converted-info"></div>
+                    </div>
+                </div>
+
+                <a id="download-btn" class="btn" download="converted.jpg">JPG画像をダウンロード</a>
+            </div>
+        </div>
+
+        <footer>
+            &copy; 2016 PNG to JPG Converter. 画像はサーバーへ送信されず端末内で安全に変換されます。
+        </footer>
+    </div>
+
+    <!-- 画像処理用Canvas（非表示） -->
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const controls = document.getElementById('controls');
+        const originalPreview = document.getElementById('original-preview');
+        const convertedPreview = document.getElementById('converted-preview');
+        const originalInfo = document.getElementById('original-info');
+        const convertedInfo = document.getElementById('converted-info');
+        const downloadBtn = document.getElementById('download-btn');
+        const qualityRange = document.getElementById('quality-range');
+        const qualityVal = document.getElementById('quality-val');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let loadedImage = null;
+        let originalFileName = "image";
+
+        // ドラッグ＆ドロップイベント
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'image/png') {
+                processFile(files[0]);
+            } else {
+                alert('PNG画像ファイル（.png）を選択してください。');
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                processFile(e.target.files[0]);
+            }
+        });
+
+        // 画像の読み込み処理
+        function processFile(file) {
+            originalFileName = file.name.replace(/\.[^/.]+$/, "");
+            originalInfo.textContent = `サイズ: ${(file.size / 1024).toFixed(1)} KB`;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                loadedImage = new Image();
+                loadedImage.onload = () => {
+                    originalPreview.src = event.target.result;
+                    controls.style.display = 'block';
+                    convert();
+                };
+                loadedImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Canvasを使用した変換処理
+        function convert() {
+            if (!loadedImage) return;
+
+            const quality = parseFloat(qualityRange.value);
+
+            canvas.width = loadedImage.width;
+            canvas.height = loadedImage.height;
+
+            // 透過PNG対応: 背景を白色で塗りつぶし
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 画像を描画
+            ctx.drawImage(loadedImage, 0, 0);
+
+            // JPGデータへ変換
+            const jpgDataUrl = canvas.toDataURL('image/jpeg', quality);
+            convertedPreview.src = jpgDataUrl;
+
+            // ダウンロードリンクの設定
+            downloadBtn.href = jpgDataUrl;
+            downloadBtn.download = `${originalFileName}.jpg`;
+
+            // 変換後の概算ファイルサイズを算出
+            const head = 'data:image/jpeg;base64,';
+            const sizeInBytes = Math.round((jpgDataUrl.length - head.length) * 3 / 4);
+            convertedInfo.textContent = `サイズ: ${(sizeInBytes / 1024).toFixed(1)} KB`;
+        }
+
+        // 画質スライダー変更時のリアルタイム更新
+        qualityRange.addEventListener('input', (e) => {
+            qualityVal.textContent = `${Math.round(e.target.value * 100)}%`;
+            convert();
+        });
+    </script>
+</body>
+</html>
